@@ -552,7 +552,8 @@ function knockoutStage(round) {
   if (r.includes("bronze")) return { group: "tree", key: "bronze", title: t("Bronze") };
   if (r.includes("gold medal") || r.includes("gold medal match")) return { group: "tree", key: "final", title: t("Final") };
   if (r.includes("hoffnung")) return { group: "list", title: t("Repechage"), order: 1 };
-  if (r.includes("intermediate")) return { group: "list", title: t("Intermediate round"), order: 2 };
+  if (r.includes("intermediate") || r.includes("zwischenrunde")) return { group: "list", title: t("Intermediate round"), order: 2 };
+  if (r.includes("round of 16") || r.includes("achtelfinal")) return { group: "list", title: t("Round of 16"), order: 2.5 };
   // Placement ranges: derive the label from the actual round (e.g. "Placement
   // 7-8" → "Places 7–8", "7-9" → "Places 7–9") instead of assuming 7–9.
   const range = r.match(/(?:placement|places?|p)\s*(\d+)\s*[-–]\s*(\d+)/);
@@ -597,7 +598,12 @@ function renderKnockout(category) {
     }
   }
 
-  let html = "";
+  // Rounds before the quarterfinals (order < 3: repechage, intermediate round,
+  // round of 16) are listed above the medal tree; placements below it.
+  const ordered = [...lists.entries()].sort((a, b) => (a[1].order || 9) - (b[1].order || 9));
+  const listHtml = (entries) => entries.map(([title, obj]) =>
+    `<p class="section-title sub">${esc(title)}</p>` + obj.items.map(matchCard).join("")).join("");
+  let html = listHtml(ordered.filter(([, o]) => (o.order || 9) < 3));
 
   // "Flat" bracket: each semifinal is fed by at most one quarterfinal winner
   // (the rest are seed byes), so QF→SF are straight 1:1 lines, not merged pairs.
@@ -665,11 +671,7 @@ function renderKnockout(category) {
   }
 
   // Placement / other rounds as cards
-  const ordered = [...lists.entries()].sort((a, b) => (a[1].order || 9) - (b[1].order || 9));
-  for (const [title, obj] of ordered) {
-    html += `<p class="section-title sub">${esc(title)}</p>`;
-    html += obj.items.map(matchCard).join("");
-  }
+  html += listHtml(ordered.filter(([, o]) => (o.order || 9) >= 3));
   return html;
 }
 

@@ -47,7 +47,7 @@
       "Head-to-head": "Enfrentamientos directos", "sets": "sets", "points": "puntos", "Live": "En vivo",
       // bracket
       "Quarterfinals": "Cuartos de final", "Semifinals": "Semifinales", "Final": "Final", "Gold": "Oro", "Bronze": "Bronce",
-      "Repechage": "Repesca", "Intermediate round": "Ronda intermedia", "Places {a}–{b}": "Puestos {a}–{b}", "Place {n}": "Puesto {n}",
+      "Repechage": "Repesca", "Intermediate round": "Ronda intermedia", "Round of 16": "Octavos de final", "Places {a}–{b}": "Puestos {a}–{b}", "Place {n}": "Puesto {n}",
       "No knockout stage for this category.<br>Check <b>Standings</b> or <b>Matches</b>.":
         "Esta categoría no tiene eliminación directa.<br>Mira <b>Clasificación</b> o <b>Partidos</b>.",
       // matches
@@ -145,7 +145,7 @@
         "Noch keine Daten für diese Kategorie — siehe Tab <b>Spiele</b>.",
       "Head-to-head": "Direkter Vergleich", "sets": "Sätze", "points": "Bälle", "Live": "Live",
       "Quarterfinals": "Viertelfinale", "Semifinals": "Halbfinale", "Final": "Finale", "Gold": "Gold", "Bronze": "Bronze",
-      "Repechage": "Hoffnungsrunde", "Intermediate round": "Zwischenrunde", "Places {a}–{b}": "Plätze {a}–{b}", "Place {n}": "Platz {n}",
+      "Repechage": "Hoffnungsrunde", "Intermediate round": "Zwischenrunde", "Round of 16": "Achtelfinale", "Places {a}–{b}": "Plätze {a}–{b}", "Place {n}": "Platz {n}",
       "No knockout stage for this category.<br>Check <b>Standings</b> or <b>Matches</b>.":
         "Keine K.-o.-Runde in dieser Kategorie.<br>Siehe <b>Tabelle</b> oder <b>Spiele</b>.",
       "All": "Alle", "Finished": "Beendet", "Upcoming": "Kommend", "No matches to show for this filter.": "Keine Spiele für diesen Filter.",
@@ -235,7 +235,7 @@
         "Ainda não há dados para esta categoria — veja a aba <b>Jogos</b>.",
       "Head-to-head": "Confronto direto", "sets": "sets", "points": "pontos", "Live": "Ao vivo",
       "Quarterfinals": "Quartas de final", "Semifinals": "Semifinais", "Final": "Final", "Gold": "Ouro", "Bronze": "Bronze",
-      "Repechage": "Repescagem", "Intermediate round": "Fase intermediária", "Places {a}–{b}": "Colocação {a}–{b}", "Place {n}": "{n}º lugar",
+      "Repechage": "Repescagem", "Intermediate round": "Fase intermediária", "Round of 16": "Oitavas de final", "Places {a}–{b}": "Colocação {a}–{b}", "Place {n}": "{n}º lugar",
       "No knockout stage for this category.<br>Check <b>Standings</b> or <b>Matches</b>.":
         "Esta categoria não tem mata-mata.<br>Veja <b>Classificação</b> ou <b>Jogos</b>.",
       "All": "Todos", "Finished": "Encerrados", "Upcoming": "Próximos", "No matches to show for this filter.": "Nenhum jogo para este filtro.",
@@ -298,9 +298,9 @@
 
   // Words in round names and bracket slot labels that come from the data.
   const ROUND = {
-    es: { qr: "Fase de clasificación", sf: "Semifinal", qf: "Cuartos de final", bronze: "Partido por el bronce", gold: "Partido por el oro", final: "Final", place: "Puestos", win: "Ganador", lose: "Perdedor", group: "Grupo", ord: (n) => `${n}º` },
-    de: { qr: "Vorrunde", sf: "Halbfinale", qf: "Viertelfinale", bronze: "Spiel um Bronze", gold: "Spiel um Gold", final: "Finale", place: "Platz", win: "Sieger", lose: "Verlierer", group: "Gruppe", ord: (n) => `${n}.` },
-    pt: { qr: "Fase de classificação", sf: "Semifinal", qf: "Quartas de final", bronze: "Disputa do bronze", gold: "Disputa do ouro", final: "Final", place: "Colocação", win: "Vencedor", lose: "Perdedor", group: "Grupo", ord: (n) => `${n}º` },
+    es: { qr: "Fase de clasificación", ir: "Ronda intermedia", r16: "Octavos de final", sf: "Semifinal", qf: "Cuartos de final", bronze: "Partido por el bronce", gold: "Partido por el oro", final: "Final", place: "Puestos", win: "Ganador", lose: "Perdedor", group: "Grupo", ord: (n) => `${n}º` },
+    de: { qr: "Vorrunde", ir: "Zwischenrunde", r16: "Achtelfinale", sf: "Halbfinale", qf: "Viertelfinale", bronze: "Spiel um Bronze", gold: "Spiel um Gold", final: "Finale", place: "Platz", win: "Sieger", lose: "Verlierer", group: "Gruppe", ord: (n) => `${n}.` },
+    pt: { qr: "Fase de classificação", ir: "Fase intermediária", r16: "Oitavas de final", sf: "Semifinal", qf: "Quartas de final", bronze: "Disputa do bronze", gold: "Disputa do ouro", final: "Final", place: "Colocação", win: "Vencedor", lose: "Perdedor", group: "Grupo", ord: (n) => `${n}º` },
   };
   const STATUS = {
     es: { "Not Started": "No iniciado", "Starting": "Comenzando", "In progress": "En juego", "Finished": "Finalizado" },
@@ -329,6 +329,8 @@
     if (!R || !s) return s;
     let m;
     if (/^\s*(qualification round|vorrunde|preliminary round)\s*$/i.test(s)) return R.qr;
+    if ((m = s.match(/^\s*intermediate round\s*(\d*)\s*$/i))) return `${R.ir}${m[1] ? " " + m[1] : ""}`;
+    if ((m = s.match(/^\s*round of 16\s*(\d*)\s*$/i))) return `${R.r16}${m[1] ? " " + m[1] : ""}`;
     if ((m = s.match(/^\s*semi-?finals?\s*(\d*)\s*$/i))) return `${R.sf}${m[1] ? " " + m[1] : ""}`;
     if ((m = s.match(/^\s*quarter-?finals?\s*(\d*)\s*$/i))) return `${R.qf}${m[1] ? " " + m[1] : ""}`;
     if (/^\s*bronze medal match\s*$/i.test(s)) return R.bronze;
