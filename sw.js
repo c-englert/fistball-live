@@ -1,5 +1,5 @@
 /* Service worker: app-shell cache + network-first data. */
-const VERSION = "fb-live-v87";
+const VERSION = "fb-live-v88";
 const SHELL = [
   "./",
   "./index.html",
