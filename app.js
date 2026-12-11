@@ -547,6 +547,14 @@ function knockoutMatches(category) {
 // Classify a knockout round into a tree stage (medal path) or a list stage.
 function knockoutStage(round) {
   const r = round.toLowerCase();
+  // President's Cup (places 9-16) and the 5th-place qualifier are separate
+  // lists, never part of the medal tree (even "Quarterfinals President's Cup").
+  if (r.includes("president")) {
+    if (/quarter|quater/.test(r)) return { group: "list", title: `President's Cup · ${t("Quarterfinals")}`, order: 3.085 };
+    const pc = r.match(/(\d+)\s*[-–]\s*(\d+)/);
+    return { group: "list", title: pc ? `President's Cup ${pc[1]}–${pc[2]}` : "President's Cup", order: pc ? 3 + Number(pc[1]) / 100 : 3.085 };
+  }
+  if (/qualifikation\s*p\s*\d/.test(r)) return { group: "list", title: round.replace(/\s*\(\d+\)\s*$/, ""), order: 3.045 };
   if (r.includes("4tr final") || r.includes("quarter")) return { group: "tree", key: "qf", title: t("Quarterfinals") };
   if (r.includes("semi") || r.includes("halbfinale")) return { group: "tree", key: "sf", title: t("Semifinals") };
   if (r.includes("bronze")) return { group: "tree", key: "bronze", title: t("Bronze") };
